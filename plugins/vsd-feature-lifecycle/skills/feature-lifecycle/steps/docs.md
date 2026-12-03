@@ -38,13 +38,14 @@
      - a web address starting with `https://`.
    - **The image is optional:** `.webp` or `.png`, at most 400 KB, 1600 × 900 recommended, next to the entry. `image-dark` is its dark-mode twin. Images are public, so crop to the feature: no customer, no person's data, no app shell.
    - At release, Alexis can turn a highlight back into a line by removing its `title`.
+   - **Mobi has one highlight per release,** with its own pictures, `image-mobi` and `image-mobi-dark`, and its own links (Mobi pages and Mobi's manual, never `help:`). The `## Mobi` section of mobi's README and its `docs/release-notes/MOBI-RELEASES.md` have the rules.
 3. Check it:
 
    ```bash
    python3 "<skill folder>/../lifecycle-release/release_notes.py" validate docs/release-notes/unreleased/<ISSUE-ID>.md
    ```
 
-   Fix every problem it lists. When the entry names `trax` or `verovia`, also run `bun run test:shared packages/ai/src/lib/release-notes` from mobi's root: it checks the rest, links and images included, as CI does.
+   Fix every problem it lists. When the entry names `mobi`, `trax` or `verovia`, also run `bun run test:shared packages/ai/src/lib/release-notes` from mobi's root: it checks the rest, links, images and the app fields (`image-mobi`, `text-mobi`, …) included, as the release steps do.
 
 ## The user manual
 

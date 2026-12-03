@@ -2,7 +2,7 @@
 """Validate release-notes entries and gather them into one version's notes.
 
   release_notes.py validate PATH...
-  release_notes.py gather --dir DIR --product {tag,mobi} --version VERSION [--apply]
+  release_notes.py gather --dir DIR --product tag --version VERSION [--apply]
 
 An entry is DIR/unreleased/<ISSUE-ID>.md:
 
@@ -14,11 +14,15 @@ An entry is DIR/unreleased/<ISSUE-ID>.md:
   ---
   One to three plain sentences, written for a customer.
 
-A `title` makes a Trax and Verovia highlight: a few paragraphs, the first one
-being the line. Only its front matter is checked here; mobi's
-`bun run test:shared packages/ai/src/lib/release-notes` checks the rest.
-Trax and Verovia release with `bun run release:trax-verovia` in mobi, so
-`gather` is for tag and mobi only.
+A `title` makes a highlight: a few paragraphs, the first one being the line.
+Only its front matter is checked here. Mobi's, Trax's and Verovia's own fields
+(`image-mobi`, `text-mobi`, `image-trax`, ...) and rules are left to mobi's
+`bun run test:shared packages/ai/src/lib/release-notes`.
+
+Mobi releases with `bun run release:mobi`, and Trax and Verovia with
+`bun run release:trax-verovia`, both in mobi, so `gather` is for tag only. What
+those steps released, under DIR/mobi/ and DIR/trax-verovia/, is never read
+here: `validate` skips it, and `gather` reads only DIR/unreleased/.
 """
 
 import argparse
@@ -29,7 +33,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 PRODUCTS = ("mobi", "tag", "trax", "verovia")
-GATHER_PRODUCTS = ("tag", "mobi")
+OWN_STEP = {
+    "mobi": "bun run release:mobi <version> --date <YYYY-MM-DD>",
+    "trax": "bun run release:trax-verovia <version>",
+    "verovia": "bun run release:trax-verovia <version>",
+}
+# Folders under DIR that mobi's own release steps write, with their own rules.
+RELEASED_BY_MOBI = ("mobi", "trax-verovia")
 TYPES = ("feature", "change", "fix")
 AUDIENCES = ("users", "admins", "consultants")
 ISSUE_RE = r"^[A-Z][A-Z0-9]+-\d+$"
@@ -146,9 +156,22 @@ def render(entries: list[Entry], version: str) -> str:
     return "\n\n".join(blocks) + "\n"
 
 
+def released_by_mobi(path: Path) -> bool:
+    """An entry in release-notes/mobi/ or release-notes/trax-verovia/, which
+    mobi's own release steps moved there."""
+    parts = path.resolve().parts
+    return any(
+        parts[i] == "release-notes" and parts[i + 1] in RELEASED_BY_MOBI
+        for i in range(len(parts) - 1)
+    )
+
+
 def _cmd_validate(paths: list[str]) -> int:
     failed = False
     for raw in paths:
+        if released_by_mobi(Path(raw)):
+            print(f"{raw}: skipped, released by mobi's own release step", file=sys.stderr)
+            continue
         for problem in validate_entry(Path(raw)):
             print(f"{raw}: {problem}")
             failed = True
@@ -156,6 +179,17 @@ def _cmd_validate(paths: list[str]) -> int:
 
 
 def _cmd_gather(directory: Path, product: str, version: str, apply: bool) -> int:
+    if product in OWN_STEP:
+        print(
+            f"{product} has its own release step: run `{OWN_STEP[product]}` in mobi "
+            "(see mobi's docs/release-notes/unreleased/README.md).",
+            file=sys.stderr,
+        )
+        return 2
+    # --apply moves entries to DIR/<version>/: never into another folder.
+    if version in ("unreleased", *RELEASED_BY_MOBI) or any(c in version for c in ("/", "\\", "..")):
+        print(f"version {version!r} can't be a folder name under {directory}", file=sys.stderr)
+        return 2
     unreleased = sorted(
         p for p in (directory / "unreleased").glob("*.md") if p.name != "README.md"
     )
@@ -191,7 +225,7 @@ def main(argv: list[str]) -> int:
     validate.add_argument("paths", nargs="+")
     gather = sub.add_parser("gather")
     gather.add_argument("--dir", required=True, type=Path)
-    gather.add_argument("--product", required=True, choices=GATHER_PRODUCTS)
+    gather.add_argument("--product", required=True, choices=PRODUCTS)
     gather.add_argument("--version", required=True)
     gather.add_argument("--apply", action="store_true")
     args = parser.parse_args(argv)

@@ -19,5 +19,5 @@
    - Set `Waiting on: G5 Merge (@<the assignee>)`. When nobody is assigned, mention the team lead: `@alexisturgeon` on Verovia, `@stephane.levert` otherwise.
    - Stop.
 2. **Merging to `main` isn't a release.**
-3. **G6 Release (Stéphane; Alexis on Verovia)** runs the `lifecycle-release` skill. It gathers the product's unreleased entries into that version's notes for Hub, then follows the product's own release process: AppSource for TAG, and the Vercel promotion for Mobi and Hub. Trax and Verovia have their own release instead, `bun run release:trax-verovia <version>` in mobi, as mobi's `docs/release-notes/unreleased/README.md` says.
+3. **G6 Release (Stéphane; Alexis on Verovia)** runs the `lifecycle-release` skill. For Mobi it runs mobi's `bun run release:mobi <version>` on a release branch and opens the `chore(release): mobi <version>` PR, which Stéphane approves before it merges; production ships through `staging` and the `mobi` branch, tagged `mobi-v<version>`. For TAG it gathers tag-bc's unreleased entries into that version's notes for Hub, then follows AppSource. Trax and Verovia have their own release instead, `bun run release:trax-verovia <version>` in mobi, as mobi's `docs/release-notes/unreleased/README.md` says.
 4. **Once merged,** set the status block to `Step: 9 Ship` and `Waiting on: nothing`. The work is done.
