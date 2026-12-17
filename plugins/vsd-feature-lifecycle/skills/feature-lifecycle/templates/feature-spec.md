@@ -18,6 +18,12 @@
 
 - <What this feature deliberately doesn't do.>
 
+## Checks
+
+- **Code structure:** <where the change goes; the existing modules, helpers and components it reuses, by path; anything new it adds, and why nothing existing does the job.>
+- **UI fit:** <each new or changed screen, its closest neighbouring screens, and how it matches them: components, the shared card, filters, layout. "No screen changes" otherwise.>
+- **Feature sense:** <who uses it and why; the nearest thing the product already does, and why this isn't a duplicate.>
+
 ## Design
 
 <Mobi screens only: the mockup link and the design decisions (DD1, DD2…). Write "No Mobi screen changes" otherwise.>

@@ -7,7 +7,7 @@ description: "Start, size and run Verosoft dev work in Business Central (AL) and
 
 Every piece of Verosoft dev work (Business Central/AL in tag-bc or other AL repos, and the mobi monorepo) goes through the same lifecycle, scaled to its size. This skill sizes the work, runs the steps that size needs, and stops at the gates. The files next to this one hold the detail. Read each one only when you reach it.
 
-**Paths:** every path in this skill's files (`steps/…`, `templates/…`, `scripts/…`, `gates.md`, `../lifecycle-release/…`) is relative to this skill's folder, the base directory shown when the skill loads. Commands written with `<skill folder>` run from the repo root, with that folder's full path filled in.
+**Paths:** every path in this skill's files (`steps/…`, `templates/…`, `scripts/…`, `gates.md`, `checks.md`, `../lifecycle-release/…`) is relative to this skill's folder, the base directory shown when the skill loads. Commands written with `<skill folder>` run from the repo root, with that folder's full path filled in.
 
 ## 0. Studio mode
 
@@ -22,8 +22,8 @@ Studio mode is on only when the environment has `VSD_LIFECYCLE_MODE=studio`, or 
   - **Who is assigned** is the issue's Assignee field in Linear (never its delegate, the agent). Without a Linear tool, a person's "it's assigned to me" counts when their name matches the session identity.
   - **On a Linear issue,** an approval counts only when the comment's author is the gate's approver: the assignee (the team lead when nobody is assigned), the team lead (`@alexisturgeon` on Verovia, `@stephane.levert` otherwise) or `@alexisturgeon`. For G4 and G6, only `@stephane.levert` or `@alexisturgeon`, and only `@alexisturgeon` on Verovia. A comment "on behalf of" an approver doesn't count.
 - **Companion plugins.** Steps call these skills when they're installed:
-  - superpowers (brainstorming, writing-plans, test-driven-development, systematic-debugging, verification-before-completion);
-  - mattpocock-skills (grilling);
+  - superpowers (writing-plans, test-driven-development, systematic-debugging, verification-before-completion);
+  - mattpocock-skills (grilling, codebase-design);
   - impeccable, for screens in the mobi apps (mockups and UI);
   - business-central-al, in AL repos.
 
@@ -95,13 +95,15 @@ In a Linear comment it's one line, because Linear prints HTML comments as text: 
 When you say what comes next (a plan, or after resuming), name what the rest of the path involves for the size:
 
 - **Bug:** a test that fails before the fix, the fix, one PR, and a release-notes entry at `docs/release-notes/unreleased/<ISSUE-ID>.md`. A bug with UI steps in a mobi app is also reproduced in the running app before and after the fix, with screenshots in the PR (`steps/prove.md`).
-- **Feature:** one PR per repo, then tests plus your own code review and, when a screen changes, a walkthrough of the flow in the running app with screenshots (`steps/prove.md`), then the release-notes entry, plus the manual page if users see the change.
+- **Feature:** a spec with the three checks and a grill with the assignee, one PR per repo, then tests plus one outside review and, when a screen changes, a walkthrough of the flow in the running app with screenshots (`steps/prove.md`), then the release-notes entry, plus the manual page if users see the change.
 - **Major:** one integration branch and one large PR, test campaigns, UI walkthroughs, a real-data run and CI, then release notes and a guide section with screenshots.
 
 - **A bug goes straight from intake to step 5.**
 - **BC pages never get a design step,** because BC dictates its own UI.
-- **The size can go up at any step, never down.** When it becomes major, stop at G1. A bug that becomes a feature carries on as one.
-- **You review the work yourself,** your subagents' included. Never another agent reviewing it, apart from one pass of `bcq-review` or of impeccable's finish review, and never review rounds between agents (`steps/build.md`, `steps/prove.md`).
+- **The size can go up at any step, never down.** When it becomes major, stop at G1. A bug that becomes a feature goes to step 2 for its checks and its grill.
+- **Grill every feature and major change,** however small, and when an approver asked for it, and wait for the assignee's answers (`steps/spec.md`).
+- **Check before building:** code structure, UI fit and feature sense go into the spec (`checks.md`). A feature that makes no sense stops at `needs a decision`, with your reasons, before any code.
+- **One outside review, no loops.** One fresh reviewer subagent grades the finished diff on a rubric; you fix its blocking findings once, with no re-review, and list the rest in the PR (`steps/prove.md`).
 - **UI test rounds with tester subagents** when several screens or flows change, and for major work. One lane per area or role. Testers only use the app and report numbered findings with screenshots. You triage and fix them, in at most two rounds (`steps/prove.md`).
 
 ## 5. Gates
@@ -109,7 +111,7 @@ When you say what comes next (a plan, or after resuming), name what the rest of 
 Gates G1 to G6 and the two hand-offs ("needs a mockup", "needs a BC test run") are in `gates.md`. Read it the first time you reach a gate. In short:
 
 - The issue's assignee passes G1, G2, G3 and G5, also on their own work; the team lead does when nobody is assigned. The team lead (Alexis on Verovia, Stéphane on every other team) or Alexis can pass any gate. G4 and G6 are Stéphane's (`@stephane.levert`) on every team but Verovia, and Alexis's (`@alexisturgeon`) on Verovia; Alexis can pass them anywhere.
-- **Decide what you can, ask the rest once.** Settle what the code, the issue and the repo's rules answer yourself. The G2 comment carries the spec, the open questions with your recommendations, the mockup when a screen changes, and every later approval you can foresee, so a run stops as rarely as possible. The answers approve it (`gates.md`).
-- **An approver's own request counts.** When an approver asks for the work and their request already sets the size, says to implement it or says no design is needed, those gates are passed: don't stop to ask them again (`gates.md`).
+- **Facts are yours, decisions are theirs.** Settle what the code, the issue and the repo's rules answer yourself. The G2 comment carries the spec, the grill questions with your recommendations, the mockup when a screen changes, and every later approval you can foresee. The answers approve it (`gates.md`).
+- **An approver's own request counts** for the size (G1) and the design (G3). It skips the grill (G2) only when they say plainly that no questions are needed; "implement it" still gets the grill (`steps/spec.md`).
 - Anyone else, or an agent, posts the lifecycle comment on the issue, mentioning the gate's approver, and stops.
 - Agents never merge.

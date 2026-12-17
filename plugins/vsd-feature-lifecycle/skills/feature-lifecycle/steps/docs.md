@@ -21,8 +21,10 @@
    issue: VERO-867
    audience: users
    title: Choose how each agent sounds
-   image: VERO-867.webp
-   image-dark: VERO-867-dark.webp
+   image-trax: VERO-867.webp
+   image-trax-dark: VERO-867-dark.webp
+   image-verovia: VERO-867-verovia.webp
+   image-verovia-dark: VERO-867-verovia-dark.webp
    ---
    You can now pick each agent's voice and talking pace for voice calls, and play a short sample before you save.
 
@@ -36,7 +38,9 @@
      - an app page such as `/ai/agents`, which must exist in every app the entry names;
      - a Help page such as `help:agents/check-ins#teams-mentions`, which must exist in `wiki/verovia`. Verovia opens its own Help; Trax opens Hub's Verovia documentation;
      - a web address starting with `https://`.
-   - **The image is optional:** `.webp` or `.png`, at most 400 KB, 1600 × 900 recommended, next to the entry. `image-dark` is its dark-mode twin. Images are public, so crop to the feature: no customer, no person's data, no app shell.
+   - **The image is optional:** `.webp` or `.png`, at most 400 KB, 1600 × 900 recommended, next to the entry. Images are public, so crop to the feature: no customer, no person's data, no app shell.
+     - **Each app shows its own picture,** shot in that app on its own ground: `image-trax` and `image-verovia`, each with a dark-mode twin (`image-trax-dark`, `image-verovia-dark`). An app without one shows the highlight as text only.
+     - `image` (with `image-dark`) serves only an entry that names one of the two apps. The release step refuses one picture for both apps, and `image` mixed with `image-<app>`.
    - At release, Alexis can turn a highlight back into a line by removing its `title`.
    - **Mobi has one highlight per release,** with its own pictures, `image-mobi` and `image-mobi-dark`, and its own links (Mobi pages and Mobi's manual, never `help:`). The `## Mobi` section of mobi's README and its `docs/release-notes/MOBI-RELEASES.md` have the rules.
 3. Check it:

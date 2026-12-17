@@ -22,6 +22,10 @@
 
 <Any decision taken during implementation ("controller call"), or "None".>
 
+## Concerns
+
+<The outside review's findings you didn't fix, each with its area, its verdict and why. With a grill bypass, first the `grill skipped: "<their words>"` line, then every concern the three checks raised. "None" otherwise.>
+
 ## Testing
 
 <What ran, with counts. For a bug, the test that failed before the fix.>

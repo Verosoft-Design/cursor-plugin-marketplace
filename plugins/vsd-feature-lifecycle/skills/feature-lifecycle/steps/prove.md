@@ -2,11 +2,13 @@
 
 ## The bar by size
 
+Every size ends with the outside review below.
+
 - **Bug:** a test that fails before the fix and passes after.
   - Use superpowers `test-driven-development`, or business-central-al `business-central-al-tdd` in AL repos.
   - For anything non-obvious, use systematic debugging (superpowers `systematic-debugging`).
 - **Bug with UI steps (mobi monorepo apps):** also reproduced in the running app before and after the fix, with screenshots. See "UI testing" below.
-- **Feature:** tests for the new behavior, plus your own code review (below), plus a walkthrough of the flow in the running app when a screen changes. See "UI testing" below. When several screens or flows change, run UI test rounds with tester subagents instead of walking it all yourself (see "UI test rounds" below).
+- **Feature:** tests for the new behavior, plus a walkthrough of the flow in the running app when a screen changes. See "UI testing" below. When several screens or flows change, run UI test rounds with tester subagents instead of walking it all yourself (see "UI test rounds" below).
 - **Major:** all of the above, plus:
   - test campaigns per area, run as UI test rounds with a lane per area;
   - TestPage tests for every new or changed BC page;
@@ -15,14 +17,22 @@
   - an upgrade test for BC;
   - CI on the PR.
 
-## The code review: you do it
+## The review: one outside pass, no loops
 
-The session that did the work reviews it, not another agent.
+When the code is written and the tests pass, one fresh reviewer grades the branch, once.
 
-- **Read the branch's full diff yourself,** subagents' work included, against the spec and the repo's rules (`AGENTS.md`, `docs/agents/*`). A review skill is a checklist you apply in this session, not an agent you start: don't run `/code-review` and don't dispatch reviewer subagents. In Cursor, apply the `vsd-code-review` rubric yourself.
-- **In AL repos, run `bcq-review` once.** Its checks may run as subagents. Judge each finding yourself: fix it, or say in the PR description why not. Don't run it again after the fixes.
-- **A screen built with impeccable gets its finish review once,** the same way: one `impeccable-finish-reviewer` pass, you apply or decline each fix yourself, and it doesn't run again.
-- **One pass.** Fix what you find and move on: don't review your fixes again. The independent reviews come on the PR: the Verovia Review code and security reviews on the agent server, and the person who merges at G5.
+1. **Start one reviewer subagent** that wrote none of the code. Give it the branch's full diff against `origin/main`, the spec with its `## Checks` (the Linear issue for a bug), this skill's `checks.md`, and the repo's rules (`AGENTS.md`, `docs/agents/*`). It reads and reports; it changes nothing.
+2. **It grades the diff on this rubric,** a verdict per finding, blocking or non-blocking, each with its `file:line`:
+   - **Structure:** the code sits where it belongs and reuses what exists, with no parallel abstraction or duplicate helper (`checks.md`).
+   - **UI fit:** each new or changed screen matches its closest neighbours (`checks.md`); `n/a` with no screen.
+   - **Feature sense:** the diff does what the spec's why needs, for the people it names, and duplicates nothing the product already does.
+   - **Spec and repo rules:** every decision in the spec is built as decided, and the repo's rules hold.
+3. **Fix the blocking findings, once,** then re-run the tests. That's the end of the review: the reviewer doesn't run again, and nothing else reviews the fixes.
+4. **List every finding you don't fix** in the PR description's `## Concerns`, with its area, its verdict and why.
+
+- **In AL repos, `bcq-review` runs once too,** before the reviewer. Its checks may run as subagents. Fix each finding, or say in the PR description why not. It doesn't run again after the fixes.
+- **A screen built with impeccable gets its finish review once,** before the reviewer. Apply every fix it gives for UI fit; apply the others or list them in `## Concerns`. It doesn't run again.
+- The PR's own reviews come after: the Verovia Review code and security reviews on the agent server, and the person who merges at G5.
 
 ## UI testing in the mobi monorepo apps (Mobi, Hub, Trax, Verovia)
 
@@ -75,7 +85,7 @@ When a feature adds or changes several screens or flows, in a mobi app or on BC 
   - defer it, with a line in the PR description;
   - or reject it, with the reason.
 
-  You make the fixes, or give them to a build subagent and review its diff yourself (`steps/build.md`).
+  You make the fixes, or give them to a build subagent and read its diff yourself (`steps/build.md`).
 - **At most two rounds.** After your fixes, the same lanes re-test only what was fixed. Anything still open after round two goes in the PR description, not into a third round.
 - **Screenshots:** keep the ones that show the final state for the PR, as above.
 
