@@ -30,19 +30,16 @@ Use the business-central-al skills if they're installed:
 
 ## Screens in the mobi apps
 
-Build a new or changed screen with the impeccable skill when it's installed, from the approved mockup (or like the existing screens, after a waiver). It reads the app's `PRODUCT.md` and `DESIGN.md`. Its finish review is the one review pass it gets (`steps/prove.md`).
+Build a new or changed screen with the impeccable skill when it's installed, from the approved mockup (or like the existing screens, after a waiver). It reads the app's `PRODUCT.md` and `DESIGN.md`. The screen matches its neighbours, as the spec's UI fit check says (`checks.md`). Its finish review runs once, and its UI-fit fixes are required (`steps/prove.md`).
 
 ## Subagents
 
-You can give a subagent a search, a piece of the build that doesn't depend on the others, or a UI test lane (`steps/prove.md`). **You review what it produces yourself:** read its diff against the spec and the repo's rules, and send it back only for a real defect. A tester only reports findings, which you triage.
+You can give a subagent a search, a piece of the build that doesn't depend on the others, or a UI test lane (`steps/prove.md`). Read what it produces against the spec before you build on it, and send it back only for a real defect. A tester only reports findings, which you triage.
 
-- Never give a subagent's work to another agent to review, and never run review → fix → re-review rounds between agents.
-- When a plan skill offers subagent-driven development, which adds a reviewer per task, skip its reviewers: you are the reviewer.
-
-The code review at the end is in `steps/prove.md`.
+When a plan skill offers subagent-driven development, which adds a reviewer per task, skip its reviewers: the whole diff gets the one outside review in `steps/prove.md`.
 
 ## Status
 
-Set the status block to `Step: 5 Build` and `Waiting on: nothing`. The size can still go up here (check `sizes.md`). If it becomes major, stop at G1. A bug that becomes a feature carries on as one, with its decisions in the PR, unless step 2 says it needs a spec stop.
+Set the status block to `Step: 5 Build` and `Waiting on: nothing`. The size can still go up here (check `sizes.md`). If it becomes major, stop at G1. A bug that becomes a feature goes back to step 2 for its checks and its grill.
 
 Next: step 6.
